@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Layout: cabeçalho de status, filtro de gerência, cartões e gráficos em coluna única até 1180px */
 :root {
@@ -97,6 +98,35 @@ input[type="search"] { min-width: min(100%, 240px); }
 footer { color: var(--muted); font-size: .8rem; display: flex; flex-direction: column; gap: 4px; }
 footer a { color: var(--accent); }
 .err { padding: 40px 16px; text-align: center; color: var(--muted); }
+/* ---------- mapa */
+[hidden] { display: none !important; }
+#mapa .leaflet-interactive:focus { outline: none; }
+.seg.sm button { padding: 5px 11px; font-size: .8rem; }
+.mapa-wrap { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#mapa { height: 540px; background: var(--bg); }
+#mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.04); }
+:root[data-theme="dark"] #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); } }
+#mapa .leaflet-container, #mapa.leaflet-container { font: 12px var(--font-sans); }
+.leaflet-tooltip.sb-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 6px 9px; font: 12px/1.35 var(--font-sans); }
+.leaflet-tooltip.sb-tip::before { display: none; }
+.sb-tip b { font-size: 13px; } .sb-tip .mm { font: 600 15px var(--font-mono); }
+.mapa-leg { position: absolute; left: 10px; bottom: 10px; z-index: 500; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: .74rem; color: var(--muted); box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+.mapa-leg .t { color: var(--fg); font-weight: 600; margin-bottom: 4px; }
+.mapa-leg .row { display: flex; align-items: center; gap: 6px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.mapa-leg .row i { width: 22px; height: 5px; border-radius: 3px; display: inline-block; }
+.mapa-info { position: absolute; right: 10px; top: 10px; z-index: 500; width: min(320px, calc(100% - 20px)); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 4px; }
+.mapa-info h3 { margin: 0; font-size: 1rem; } .mapa-info .meta { color: var(--muted); font-size: .8rem; }
+.mapa-info .big { font: 500 1.6rem var(--font-serif); font-variant-numeric: tabular-nums; }
+.mapa-info .big small { font: .8rem var(--font-sans); color: var(--muted); margin-left: 4px; }
+.mapa-info .fechar { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 4px; }
+.mapa-info svg { width: 100%; height: auto; display: block; } .mapa-info svg text { fill: var(--muted); font: 10px var(--font-mono); }
+.slider-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.slider-row input[type="range"] { flex: 1 1 240px; accent-color: var(--accent); }
+.slider-row .play { font: 600 .85rem var(--font-sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.slider-row .data { font: 500 .85rem var(--font-mono); min-width: 150px; color: var(--fg); }
+.slider-row .data em { font-style: normal; color: var(--muted); }
+@media (max-width: 640px) { #mapa { height: 440px; } .mapa-info { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; } }
 @media (max-width: 560px) { .kpi .v { font-size: 1.7rem; } }
 </style>
 </head>
@@ -113,6 +143,25 @@ footer a { color: var(--accent); }
   <div class="seg" id="filtro" role="group" aria-label="Gerência"></div>
 
   <section class="kpis" id="kpis"></section>
+
+  <section class="card" id="mapa-card">
+    <h2>Mapa da chuva por SB (mm)</h2>
+    <p class="note" id="mapa-note">Linha principal (L1) colorida pela chuva de cada SB no período escolhido. Passe o mouse numa SB para ver o valor; clique para ver a série diária.</p>
+    <div class="tools">
+      <div class="seg sm" id="mapa-modo" role="group" aria-label="Período do mapa"></div>
+      <select id="mapa-mes" aria-label="Mês do mapa" hidden></select>
+    </div>
+    <div class="mapa-wrap">
+      <div id="mapa" role="region" aria-label="Mapa da ferrovia"></div>
+      <div class="mapa-leg" id="mapa-leg"></div>
+      <aside class="mapa-info" id="mapa-info" hidden></aside>
+    </div>
+    <div class="slider-row" id="mapa-slider-row">
+      <button type="button" class="play" id="mapa-play">▶ Animar</button>
+      <input type="range" id="mapa-dia" min="0" max="0" value="0" aria-label="Dia do mapa">
+      <span class="data" id="mapa-data"></span>
+    </div>
+  </section>
 
   <section class="card" id="mensal-card">
     <h2>Chuva mensal (mm)</h2>
@@ -162,6 +211,7 @@ footer a { color: var(--accent); }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (() => {
   const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -204,7 +254,7 @@ footer a { color: var(--accent); }
       b.addEventListener('click', () => { sel = g; try { localStorage.setItem('chuva-sel', g); } catch (e) {} render(); });
       return b;
     }));
-    renderKpis(); renderHeat(); renderSb(); renderLog(); renderCharts();
+    renderKpis(); renderHeat(); renderSb(); renderLog(); renderCharts(); Mapa.filtrar(sel);
   }
   function fullDate(d) { return d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4); }
 
@@ -398,6 +448,156 @@ footer a { color: var(--accent); }
     if (!rows.length) { const tr = el('tr'); const td = el('td', null, 'Nenhuma SB encontrada.'); td.colSpan = cols.length; tr.append(td); tb.append(tr); }
     const th = el('thead'); th.append(hr); tbl.replaceChildren(th, tb);
   }
+
+  // ---------- mapa da chuva por SB
+  const Mapa = (() => {
+    const DIA = 864e5;
+    const MODOS = [['dia', 'Dia'], ['d10', 'Últimos 10 dias'], ['mes', 'Mês'], ['p7', 'Próx. 7 dias'], ['p16', 'Próx. 16 dias']];
+    const ESCALAS = { dia: [1, 5, 10, 20, 40, 60], d10: [5, 15, 30, 60, 100, 150], p7: [5, 15, 30, 60, 100, 150], mes: [25, 50, 100, 150, 200, 300], p16: [25, 50, 100, 150, 200, 300] };
+    const CORES = ['#d8d2c4', '#c6dbef', '#9ecae1', '#5fa2d3', '#2f73b8', '#123f8c', '#3b1d74'];
+    const SEM = '#8c9693';
+    let map, camada, casco, G = null, S = null, ini, hojeI, n, modo = 'dia', dia = 0, mes = null, play = null, filtroG = 'CORREDOR', aberta = null, pronto = false;
+    const iso = (i) => new Date(ini + i * DIA).toISOString().slice(0, 10);
+    const idx = (s) => Math.round((Date.parse(s + 'T00:00:00Z') - ini) / DIA);
+    const soma = (arr, a, b) => { let t = 0, ok = false; for (let i = Math.max(0, a); i <= Math.min(b, arr.length - 1); i++) if (arr[i] != null) { t += arr[i]; ok = true; } return ok ? t : null; };
+
+    function janela() {
+      if (modo === 'dia') return [dia, dia];
+      if (modo === 'd10') return [dia - 9, dia];
+      if (modo === 'p7') return [hojeI, hojeI + 6];
+      if (modo === 'p16') return [hojeI, n - 1];
+      const a = idx(mes + '-01'); const d = new Date(Date.parse(mes + '-01T00:00:00Z')); d.setUTCMonth(d.getUTCMonth() + 1);
+      return [a, Math.round((d - ini) / DIA) - 1];
+    }
+    function valor(k) { const arr = S.sb[k]; if (!arr) return null; const [a, b] = janela(); return soma(arr, a, b); }
+    function corDe(v) { if (v == null) return SEM; const e = ESCALAS[modo]; let c = 0; while (c < e.length && v >= e[c]) c++; return CORES[c]; }
+    function rotuloPeriodo() {
+      const [a, b] = janela();
+      const fd = (i) => fullDate(iso(i));
+      if (modo === 'dia') return fd(a) + (a >= hojeI ? ' (previsão)' : '');
+      if (modo === 'mes') return fMes(mes) + (b >= hojeI ? ' (real + previsão)' : '');
+      return `${fd(Math.max(0, a))} a ${fd(Math.min(b, n - 1))}` + (b >= hojeI ? (a >= hojeI ? ' (previsão)' : ' (inclui previsão)') : '');
+    }
+
+    function init(geo, sbd) {
+      G = geo; S = sbd; ini = Date.parse(S.inicio + 'T00:00:00Z'); n = S.n; hojeI = idx(S.hoje); dia = hojeI - 1;
+      if (typeof L === 'undefined') { document.getElementById('mapa').append(el('div', 'err', 'Não foi possível carregar o mapa.')); return; }
+      map = L.map('mapa', { zoomControl: true, attributionControl: true, preferCanvas: false }).setView([-20.5, -50], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap' }).addTo(map);
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#fff';
+      casco = L.geoJSON(G, { interactive: false, style: { color: bg, weight: 9, opacity: 0.9, lineCap: 'round' } }).addTo(map);
+      camada = L.geoJSON(G, {
+        style: () => ({ weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }),
+        onEachFeature: (f, lyr) => {
+          lyr.bindTooltip(() => dica(f.properties), { sticky: true, className: 'sb-tip', direction: 'top', offset: [0, -8] });
+          lyr.on('mouseover', () => lyr.setStyle({ weight: 9 }));
+          lyr.on('mouseout', () => lyr.setStyle({ weight: 5 }));
+          lyr.on('click', () => abrir(f.properties));
+        },
+      }).addTo(map);
+      map.fitBounds(camada.getBounds(), { padding: [20, 20] });
+      // controles
+      const seg = document.getElementById('mapa-modo');
+      seg.replaceChildren(...MODOS.map(([k, lb]) => { const b = el('button', null, lb); b.type = 'button'; b.dataset.m = k; b.addEventListener('click', () => { modo = k; pararPlay(); atualizar(); }); return b; }));
+      const ms = document.getElementById('mapa-mes');
+      const meses = [...new Set(Array.from({ length: n }, (_, i) => iso(i).slice(0, 7)))].reverse();
+      meses.forEach((m) => ms.append(new Option(fMes(m) + (m === S.hoje.slice(0, 7) ? ' (atual)' : ''), m)));
+      mes = S.hoje.slice(0, 7); ms.value = mes; ms.addEventListener('change', () => { mes = ms.value; atualizar(); });
+      const sl = document.getElementById('mapa-dia'); sl.max = n - 1; sl.value = dia;
+      sl.addEventListener('input', () => { dia = +sl.value; atualizar(); });
+      document.getElementById('mapa-play').addEventListener('click', () => (play ? pararPlay() : iniciarPlay()));
+      pronto = true; filtrar(filtroG); atualizar();
+    }
+
+    function dica(p) {
+      const v = valor(p.k); const d = el('div');
+      const t = el('b', null, p.sb); d.append(t, el('br'), document.createTextNode(`${p.sub} · km ${nf1.format(p.ki)}–${nf1.format(p.kf)}`), el('br'));
+      d.append(el('span', 'mm', v == null ? 'sem dado' : nf1.format(v) + ' mm'));
+      return d;
+    }
+
+    function atualizar() {
+      if (!pronto) return;
+      document.querySelectorAll('#mapa-modo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo)));
+      document.getElementById('mapa-mes').hidden = modo !== 'mes';
+      document.getElementById('mapa-slider-row').hidden = !(modo === 'dia' || modo === 'd10');
+      document.getElementById('mapa-data').replaceChildren(document.createTextNode(rotuloPeriodo()));
+      camada.eachLayer((l) => {
+        const p = l.feature.properties; const v = valor(p.k);
+        const fora = filtroG !== 'CORREDOR' && p.g !== filtroG;
+        l.setStyle({ color: corDe(v), dashArray: v == null ? '4 6' : null, opacity: fora ? 0.25 : 1 });
+      });
+      legenda();
+      if (aberta) abrir(aberta);
+    }
+
+    function legenda() {
+      const e = ESCALAS[modo]; const box = document.getElementById('mapa-leg');
+      const rows = CORES.map((c, i) => [c, i === 0 ? `< ${e[0]}` : i === CORES.length - 1 ? `≥ ${e[i - 1]}` : `${e[i - 1]} – ${e[i]}`]).reverse();
+      box.replaceChildren(el('div', 't', 'mm no período'), ...rows.concat([[SEM, 'sem dado']]).map(([c, t]) => { const r = el('div', 'row'); const i = el('i'); i.style.background = c; r.append(i, t); return r; }));
+    }
+
+    function abrir(p) {
+      aberta = p; const box = document.getElementById('mapa-info'); box.hidden = false;
+      const v = valor(p.k); const arr = S.sb[p.k] || [];
+      const fechar = el('button', 'fechar', '×'); fechar.type = 'button'; fechar.setAttribute('aria-label', 'Fechar');
+      fechar.addEventListener('click', () => { aberta = null; box.hidden = true; });
+      const big = el('div', 'big', v == null ? '—' : nf1.format(v)); big.append(el('small', null, 'mm · ' + rotuloPeriodo()));
+      box.replaceChildren(fechar, el('h3', null, p.sb), el('div', 'meta', `${p.g} · ${p.sub}`), el('div', 'meta', `km ${nf1.format(p.ki)} a ${nf1.format(p.kf)}`), big);
+      if (!arr.length) { box.append(el('div', 'meta', 'Sem marcos nesta subdivisão: sem dado de chuva.')); return; }
+      // mini gráfico: 45 dias antes de hoje + previsão
+      const a = Math.max(0, hojeI - 45), b = n - 1, dados = arr.slice(a, b + 1);
+      const W = 290, H = 110, ml = 26, mb = 16;
+      const y = d3.scaleLinear([0, d3.max(dados) || 1], [H - mb, 6]).nice();
+      const x = d3.scaleBand(d3.range(a, b + 1), [ml, W - 2]).padding(0.15);
+      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
+      svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x', ml - 4).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').text((t) => nf0.format(t));
+      svg.append('g').selectAll('line').data(y.ticks(3)).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--grid)');
+      const [ja, jb] = janela();
+      svg.append('g').selectAll('rect').data(dados.map((v, i) => [a + i, v])).join('rect')
+        .attr('x', (d) => x(d[0])).attr('width', x.bandwidth()).attr('y', (d) => y(d[1] || 0)).attr('height', (d) => y(0) - y(d[1] || 0))
+        .attr('fill', (d) => (d[0] >= ja && d[0] <= jb) ? 'var(--accent)' : 'var(--muted)')
+        .style('opacity', (d) => d[0] >= hojeI ? 'var(--proj-alpha)' : null);
+      svg.append('line').attr('x1', x(hojeI)).attr('x2', x(hojeI)).attr('y1', 2).attr('y2', H - mb).attr('stroke', 'var(--fg)').attr('stroke-dasharray', '2 3');
+      svg.append('text').attr('x', ml).attr('y', H - 3).text(fDia(iso(a)));
+      svg.append('text').attr('x', x(hojeI)).attr('y', H - 3).attr('text-anchor', 'middle').text('hoje');
+      svg.append('text').attr('x', W - 2).attr('y', H - 3).attr('text-anchor', 'end').text(fDia(iso(b)));
+      box.append(el('div', 'meta', 'Chuva diária (mm): últimos 45 dias e previsão; em destaque, o período do mapa'), svg.node());
+    }
+
+    function iniciarPlay() {
+      if (modo !== 'dia' && modo !== 'd10') modo = 'dia';
+      if (dia >= n - 1) dia = Math.max(0, hojeI - 30);
+      document.getElementById('mapa-play').textContent = '❚❚ Pausar';
+      play = setInterval(() => { if (dia >= n - 1) { pararPlay(); return; } dia++; document.getElementById('mapa-dia').value = dia; atualizar(); }, 650);
+      atualizar();
+    }
+    function pararPlay() { if (play) clearInterval(play); play = null; const b = document.getElementById('mapa-play'); if (b) b.textContent = '▶ Animar'; }
+
+    function filtrar(g) {
+      filtroG = g; if (!pronto) return;
+      const alvo = [];
+      camada.eachLayer((l) => { if (g === 'CORREDOR' || l.feature.properties.g === g) alvo.push(l); });
+      if (alvo.length) map.fitBounds(L.featureGroup(alvo).getBounds(), { padding: [20, 20] });
+      atualizar();
+    }
+    return { init, filtrar };
+  })();
+
+  // traçado compacto (inteiros com diferença ao ponto anterior) -> GeoJSON
+  function geoDeCompacto(g) {
+    const e = g.escala;
+    return { type: 'FeatureCollection', features: g.sb.map(({ c, ...p }) => ({
+      type: 'Feature', properties: { ...p, sub: ((g.nomes || {})[p.cod] || p.cod).replace(/\s*\(L[12] PRINCIPAL\)/, '') },
+      geometry: { type: 'MultiLineString', coordinates: c.map((v) => { const out = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) { x += v[i]; y += v[i + 1]; out.push([x / e, y / e]); } return out; }) },
+    })) };
+  }
+
+  Promise.all([
+    fetch('geo/sb_l1.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch('dados/sb_diario.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  ]).then(([g, s]) => Mapa.init(geoDeCompacto(g), s))
+    .catch(() => { document.getElementById('mapa').append(el('div', 'err', 'Não foi possível carregar o mapa. Tente recarregar a página.')); });
 
   function renderLog() {
     const ul = document.getElementById('log');

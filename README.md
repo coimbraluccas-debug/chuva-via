@@ -32,6 +32,7 @@ Depois disso, o site se atualiza sozinho todo dia.
 - **Mudou marcos ou SBs?** Edite `dados/entrada/marcos.csv` ou `sbs.csv` no próprio GitHub (ícone de lápis) e salve. Depois rode **Run workflow** com a opção **"Baixar tudo de novo"** marcada.
 - **Mudou o agrupamento de subdivisões paralelas?** Ajuste `MAPA_COD` no começo de `scripts/atualizar_chuva.py`.
 - **Rodar fora do horário:** **Actions → Atualizar chuva → Run workflow**.
+- **Mapa:** o traçado das SBs fica em `site/geo/sb_l1.json` (linha principal, TRACK_ID 1, cortada por KMI–KMF). Se o traçado ou o detalhamento de SBs mudar, gere de novo com `python ferramentas/gerar_geo_sb.py CAMINHO/RUMO_Working_TRACK_FEATURE.shp` (precisa de `pyshp`, `pyproj` e `shapely`) e suba o arquivo. O site passa a usar o traçado novo na próxima atualização.
 - **Uma execução falhou:** o GitHub manda e-mail ao dono do repositório. O site continua com os dados do dia anterior. Se mais da metade dos marcos ficar sem dado, a publicação do dia é cancelada para não substituir a base boa por uma incompleta.
 
 ## Plano pago da Open-Meteo

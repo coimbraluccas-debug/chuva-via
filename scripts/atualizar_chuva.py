@@ -12,6 +12,7 @@ Fluxo:
        base_diaria_marcos.csv.gz  - base guardada para a próxima execução (e para download)
        PMENSAL_chuva.xlsx         - mesmas abas do script 02.3 (download)
        painel.json                - dados resumidos que o site lê
+       sb_diario.json             - chuva diária por SB (mapa do site)
 
 TIPO:  REAL (dias anteriores a hoje) | PROJEÇÃO (hoje em diante)
 FONTE: HISTORICO | PREVISAO_MODELO | SEM_DADO
@@ -45,6 +46,7 @@ PASTA_SAIDA = RAIZ / "site" / "dados"
 NOME_BASE = "base_diaria_marcos.csv.gz"
 NOME_EXCEL = "PMENSAL_chuva.xlsx"
 NOME_PAINEL = "painel.json"
+NOME_SB_DIARIO = "sb_diario.json"
 
 FUSO = "America/Sao_Paulo"
 DATA_INICIO = "2025-01-01"
@@ -514,6 +516,15 @@ def salvar(r, marcos, data_extracao):
     }
     with open(PASTA_SAIDA / NOME_PAINEL, "w", encoding="utf-8") as f:
         json.dump(painel, f, ensure_ascii=False, separators=(",", ":"))
+
+    # 6.4 sb_diario.json para o mapa: uma série diária por SB, do início até o fim da previsão
+    sd = r["sb_diario"]
+    datas = pd.date_range(DATA_INICIO, sd["DATA"].max(), freq="D")
+    mat = sd.pivot_table(index="CHAVE_SB", columns="DATA", values="P_DIARIA_MM", aggfunc="first").reindex(columns=datas)
+    series = {k: [None if pd.isna(v) else round(float(v), 1) for v in linha] for k, linha in zip(mat.index, mat.values)}
+    with open(PASTA_SAIDA / NOME_SB_DIARIO, "w", encoding="utf-8") as f:
+        json.dump({"inicio": DATA_INICIO, "hoje": HOJE.strftime("%Y-%m-%d"), "n": len(datas), "sb": series},
+                  f, ensure_ascii=False, separators=(",", ":"))
 
 
 # 7. EXECUÇÃO ----------------------------------------------------------------------------------------------------------------------------------------------------
