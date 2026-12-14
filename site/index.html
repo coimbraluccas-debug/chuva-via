@@ -107,6 +107,12 @@ footer a { color: var(--accent); }
 #mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.04); }
 :root[data-theme="dark"] #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); } }
+#mapa.relevo .leaflet-tile-pane { filter: saturate(.35) contrast(.95) brightness(1.03); }
+:root[data-theme="dark"] #mapa.relevo .leaflet-tile-pane { filter: saturate(.3) brightness(.5) contrast(1.15); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #mapa.relevo .leaflet-tile-pane { filter: saturate(.3) brightness(.5) contrast(1.15); } }
+#mapa .leaflet-control-layers { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); font: 12px var(--font-sans); }
+#mapa .leaflet-control-layers label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+#mapa .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; }
 #mapa .leaflet-container, #mapa.leaflet-container { font: 12px var(--font-sans); }
 .leaflet-tooltip.sb-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 6px 9px; font: 12px/1.35 var(--font-sans); }
 .leaflet-tooltip.sb-tip::before { display: none; }
@@ -483,7 +489,20 @@ footer a { color: var(--accent); }
       G = geo; S = sbd; ini = Date.parse(S.inicio + 'T00:00:00Z'); n = S.n; hojeI = idx(S.hoje); dia = hojeI - 1;
       if (typeof L === 'undefined') { document.getElementById('mapa').append(el('div', 'err', 'Não foi possível carregar o mapa.')); return; }
       map = L.map('mapa', { zoomControl: true, attributionControl: true, preferCanvas: false }).setView([-20.5, -50], 6);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap' }).addTo(map);
+      // fundos: simples (OSM em cinza) e relevo (OpenTopoMap esmaecido); a escolha fica salva no navegador
+      const fundos = {
+        'Simples': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap' }),
+        'Relevo': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap, SRTM | estilo © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
+      };
+      let fundo = 'Simples';
+      try { if (localStorage.getItem('chuva-mapa-fundo') === 'Relevo') fundo = 'Relevo'; } catch (e) {}
+      fundos[fundo].addTo(map);
+      document.getElementById('mapa').classList.toggle('relevo', fundo === 'Relevo');
+      L.control.layers(fundos, null, { position: 'topleft', collapsed: false }).addTo(map);
+      map.on('baselayerchange', (ev) => {
+        document.getElementById('mapa').classList.toggle('relevo', ev.name === 'Relevo');
+        try { localStorage.setItem('chuva-mapa-fundo', ev.name); } catch (e) {}
+      });
       const bg = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#fff';
       casco = L.geoJSON(G, { interactive: false, style: { color: bg, weight: 9, opacity: 0.9, lineCap: 'round' } }).addTo(map);
       camada = L.geoJSON(G, {
