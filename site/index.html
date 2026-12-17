@@ -229,7 +229,7 @@ footer a { color: var(--accent); }
   const ORDEM = ['SP SUL', 'SP CENTRO', 'SP NORTE', 'FERRONORTE'];
   const VAR = { 'CORREDOR': '--g-cor', 'SP SUL': '--g-spsul', 'SP CENTRO': '--g-spcentro', 'SP NORTE': '--g-spnorte', 'FERRONORTE': '--g-ferronorte' };
   const cor = (g) => `var(${VAR[g] || '--accent'})`;
-  const nome = (g) => g === 'CORREDOR' ? 'Corredor' : g;
+  const nome = (g) => g === 'CORREDOR' ? 'RUMO' : g;
   let D = null, sel = 'CORREDOR', sbSort = { k: 'total', dir: -1 };
   try { const s = localStorage.getItem('chuva-sel'); if (s) sel = s; } catch (e) {}
 
@@ -317,56 +317,56 @@ footer a { color: var(--accent); }
 
   function renderCharts() { renderMensal(); renderDiario(); }
 
-  // ---------- mensal: barras lado a lado, projeção empilhada clara
+  // ---------- mensal: uma série (RUMO ponderado pela extensão ou a gerência escolhida), sem eixo Y
   function renderMensal() {
     const box = document.getElementById('mensal'); box.querySelectorAll('svg').forEach((s) => s.remove());
-    const gers = sel === 'CORREDOR' ? D.gers : [sel];
-    document.getElementById('mensal-note').textContent = sel === 'CORREDOR'
-      ? 'Uma barra por gerência em cada mês, sem somar gerências. A parte clara no mês corrente é a previsão. Clique numa gerência acima para ver só ela.'
-      : `Chuva mensal de ${nome(sel)}. A parte clara no mês corrente é a previsão.`;
+    const g = sel;
+    document.getElementById('mensal-note').textContent = g === 'CORREDOR'
+      ? 'RUMO: chuva mensal do corredor, média das gerências ponderada pela extensão. A parte clara no mês corrente é a previsão. Clique numa gerência acima para ver só ela.'
+      : `Chuva mensal de ${nome(g)}. A parte clara no mês corrente é a previsão.`;
     const leg = document.getElementById('mensal-leg');
-    leg.replaceChildren(...gers.map((g) => { const s = el('span'); const i = el('i', 'sw'); i.style.background = cor(g); s.append(i, nome(g)); return s; }),
+    leg.replaceChildren((() => { const s = el('span'); const i = el('i', 'sw'); i.style.background = cor(g); s.append(i, nome(g)); return s; })(),
       (() => { const s = el('span'); const i = el('i', 'sw'); i.style.background = 'var(--muted)'; i.style.opacity = 'var(--proj-alpha)'; s.append(i, 'Previsão'); return s; })());
-    const W = Math.max(320, box.clientWidth), H = 320, mt = 18, mb = 26;
-    const val = (g, m, k) => ((D.M[g] || {})[m] || {})[k] || 0;
-    const maxv = d3.max(D.meses, (m) => d3.max(gers, (g) => val(g, m, 'real') + val(g, m, 'proj'))) || 1;
-    const y = d3.scaleLinear([0, maxv], [H - mb, mt]).nice();
-    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Chuva mensal por gerência');
-    const ticks = y.ticks(5); const ml = leftMargin(svg, ticks);
-    axisY(svg, y, ml, W, ticks);
-    const x = d3.scaleBand(D.meses, [ml, W - 4]).paddingInner(gers.length > 1 ? 0.22 : 0.3).paddingOuter(0.05);
-    const x1 = d3.scaleBand(gers, [0, x.bandwidth()]).padding(gers.length > 1 ? 0.06 : 0);
-    const bw = Math.min(gers.length > 1 ? 16 : 34, x1.bandwidth()), off = (x1.bandwidth() - bw) / 2;
+    const W = Math.max(320, box.clientWidth), ml = 4, mr = 4;
+    // rótulos: todos os meses quando cabem; senão, de tantos em tantos meses (sempre com janeiro)
+    const passo = Math.ceil(42 / ((W - ml - mr) / Math.max(1, D.meses.length)));
+    const k = passo <= 1 ? 1 : passo <= 2 ? 2 : passo <= 3 ? 3 : passo <= 4 ? 4 : passo <= 6 ? 6 : 12;
+    const H = 320, mt = 20, mb = 26;
+    const val = (gg, m, k) => ((D.M[gg] || {})[m] || {})[k] || 0;
+    const maxv = d3.max(D.meses, (m) => val(g, m, 'real') + val(g, m, 'proj')) || 1;
+    const y = d3.scaleLinear([0, maxv], [H - mb, mt]);
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Chuva mensal de ' + nome(g));
+    const x = d3.scaleBand(D.meses, [ml, W - mr]).paddingInner(0.3).paddingOuter(0.05);
+    const bw = Math.min(34, x.bandwidth()), off = (x.bandwidth() - bw) / 2;
     // separador de ano
     const anos = D.meses.filter((m, i) => i > 0 && m.endsWith('-01'));
     svg.append('g').selectAll('line').data(anos).join('line').attr('x1', (m) => x(m) - x.step() * x.paddingInner() / 2).attr('x2', (m) => x(m) - x.step() * x.paddingInner() / 2)
       .attr('y1', mt - 8).attr('y2', H - mb).attr('stroke', 'var(--line)').attr('stroke-dasharray', '3 3');
-    svg.append('g').selectAll('text').data(anos).join('text').attr('x', (m) => x(m) - x.step() * x.paddingInner() / 2 + 4).attr('y', mt - 2).text((m) => m.slice(0, 4));
 
-    const bars = D.meses.flatMap((m) => gers.map((g) => ({ g, m, r: val(g, m, 'real'), p: val(g, m, 'proj') })));
+    const bars = D.meses.map((m) => ({ m, r: val(g, m, 'real'), p: val(g, m, 'proj') }));
     const tip = tipFor(box);
     const gb = svg.append('g');
     gb.selectAll('rect.r').data(bars).join('rect').attr('class', 'r')
-      .attr('x', (d) => x(d.m) + x1(d.g) + off).attr('width', bw)
-      .attr('y', (d) => y(d.r)).attr('height', (d) => y(0) - y(d.r)).attr('rx', Math.min(3, bw / 3)).attr('fill', (d) => cor(d.g));
+      .attr('x', (d) => x(d.m) + off).attr('width', bw)
+      .attr('y', (d) => y(d.r)).attr('height', (d) => y(0) - y(d.r)).attr('rx', Math.min(3, bw / 3)).attr('fill', cor(g));
     gb.selectAll('rect.p').data(bars.filter((d) => d.p > 0)).join('rect').attr('class', 'p')
-      .attr('x', (d) => x(d.m) + x1(d.g) + off).attr('width', bw)
+      .attr('x', (d) => x(d.m) + off).attr('width', bw)
       .attr('y', (d) => y(d.r + d.p)).attr('height', (d) => y(d.r) - y(d.r + d.p)).attr('rx', Math.min(3, bw / 3))
-      .attr('fill', (d) => cor(d.g)).style('opacity', 'var(--proj-alpha)');
+      .attr('fill', cor(g)).style('opacity', 'var(--proj-alpha)');
+    const linha = (gg, m) => { const r = val(gg, m, 'real'), p = val(gg, m, 'proj'); return [cor(gg), nome(gg), p ? `${mm(r)} + ${mm(p)} prev.` : `${mm(r)} mm`]; };
     svg.append('g').selectAll('rect').data(D.meses).join('rect').attr('x', (m) => x(m)).attr('width', x.bandwidth()).attr('y', 0).attr('height', H - mb).attr('fill', 'transparent')
-      .on('mousemove', (e, m) => tip.show(e, fMes(m), gers.flatMap((g) => {
-        const r = val(g, m, 'real'), p = val(g, m, 'proj');
-        return [[cor(g), nome(g), p ? `${mm(r)} + ${mm(p)} prev.` : `${mm(r)} mm`]];
-      })))
-      .on('mouseleave', () => tip.hide())
-      .on('click', (e, m) => {});
-    if (gers.length === 1 && x.bandwidth() > 24) {
-      svg.append('g').selectAll('text').data(bars).join('text').attr('x', (d) => x(d.m) + x.bandwidth() / 2).attr('y', (d) => y(d.r + d.p) - 4)
+      .on('mousemove', (e, m) => tip.show(e, fMes(m), g === 'CORREDOR' ? [linha(g, m), ...D.gers.map((gg) => linha(gg, m))] : [linha(g, m)]))
+      .on('mouseleave', () => tip.hide());
+    // valor em cima de cada barra
+    if (x.bandwidth() >= 18) {
+      svg.append('g').style('pointer-events', 'none').selectAll('text').data(bars).join('text').attr('x', (d) => x(d.m) + x.bandwidth() / 2).attr('y', (d) => y(d.r + d.p) - 4)
         .attr('text-anchor', 'middle').style('fill', 'var(--fg)').text((d) => mm(d.r + d.p));
     }
-    const step = Math.ceil(D.meses.length / Math.max(1, Math.floor((W - ml) / 42)));
-    svg.append('g').selectAll('text').data(D.meses.filter((m, i) => i % step === 0)).join('text')
-      .attr('x', (m) => x(m) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((m) => MESES[+m.slice(5, 7) - 1]);
+    // linha de base e meses no formato jan/25, todos os meses
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--line)');
+    svg.append('g').selectAll('text').data(D.meses.filter((m) => (+m.slice(5, 7) - 1) % k === 0)).join('text')
+      .attr('x', (m) => Math.min(W - 20, Math.max(20, x(m) + x.bandwidth() / 2))).attr('y', H - 8)
+      .attr('text-anchor', 'middle').text(fMes);
   }
 
   // ---------- diário
