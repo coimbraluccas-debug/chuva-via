@@ -37,6 +37,51 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-sans); }
+/* ---------- app em tela cheia: menu lateral + mapa */
+html, body { height: 100%; overflow: hidden; }
+.app { display: flex; height: 100vh; height: 100dvh; }
+.side { --sbg: #0e2a3b; --sfg: #e8f0f3; --smuted: #9fb6c0; --shover: #173a4f; --sline: #22465a;
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 1000; width: 60px; background: var(--sbg); color: var(--sfg);
+  display: flex; flex-direction: column; transition: width .18s ease; overflow: hidden; }
+.side.aberto { width: 300px; box-shadow: 6px 0 24px rgba(0,0,0,.25); }
+.side-items { flex: 1; overflow-y: auto; overflow-x: hidden; padding-top: 6px; }
+.si-btn { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; color: var(--sfg); white-space: nowrap; font: 500 .98rem var(--font-sans); }
+.si-btn svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.si-btn:hover, .si-btn[aria-expanded="true"], .si-btn[aria-pressed="true"] { background: var(--shover); }
+.si-btn:focus-visible { outline: 2px solid #7cc4dd; outline-offset: -2px; }
+.si-btn .lb { opacity: 0; transition: opacity .12s; }
+.side.aberto .si-btn .lb { opacity: 1; }
+.si-btn .car { margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--smuted); border-bottom: 2px solid var(--smuted); transform: rotate(45deg); opacity: 0; }
+.side.aberto .si-btn .car { opacity: 1; }
+.si-btn[aria-expanded="true"] .car { transform: rotate(-135deg); }
+.side-top { border-bottom: 1px solid var(--sline); }
+.si-btn.menu { padding-block: 16px; }
+.si-btn .brand { font: 500 1.15rem var(--font-serif); }
+.si-acc { padding: 4px 16px 14px 56px; display: flex; flex-direction: column; gap: 10px; background: var(--shover); }
+.side:not(.aberto) .si-acc { display: none !important; }
+.side .seg button { background: transparent; color: var(--sfg); border-color: var(--sline); }
+.side .seg button[aria-pressed="true"] { background: var(--sfg); color: var(--sbg); border-color: var(--sfg); }
+.side select { background: var(--sbg); color: var(--sfg); border-color: var(--sline); }
+.side-opts { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
+.side-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.side-opts input { accent-color: #7cc4dd; }
+.side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--sline); }
+.side:not(.aberto) .side-foot { display: none; }
+.side .chip { background: transparent; border-color: var(--sline); color: var(--smuted); }
+.side .chip b { color: var(--sfg); }
+.stage { position: relative; flex: 1; min-width: 0; margin-left: 60px; }
+.stage #mapa { position: absolute; inset: 0; height: auto; }
+.timebar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+.timebar > * { pointer-events: auto; }
+.periodo-badge { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font: 500 .85rem var(--font-mono); box-shadow: 0 2px 10px rgba(0,0,0,.15); white-space: nowrap; }
+.timebar .slider-row { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 6px; box-shadow: 0 2px 10px rgba(0,0,0,.15); flex-wrap: nowrap; }
+.drawer { position: absolute; top: 0; left: 0; bottom: 0; z-index: 900; width: min(780px, 100%); background: var(--bg); border-right: 1px solid var(--line); box-shadow: 8px 0 28px rgba(0,0,0,.2); display: flex; flex-direction: column; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.drawer-head h2 { margin: 0; font: 500 1.3rem var(--font-serif); }
+.drawer-head .fechar { border: 0; background: transparent; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px 28px; }
+.pane { display: flex; flex-direction: column; gap: 16px; }
+.pane:not(.on) { display: none; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 20px; }
@@ -117,7 +162,7 @@ footer a { color: var(--accent); }
 .leaflet-tooltip.sb-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 6px 9px; font: 12px/1.35 var(--font-sans); }
 .leaflet-tooltip.sb-tip::before { display: none; }
 .sb-tip b { font-size: 13px; } .sb-tip .mm { font: 600 15px var(--font-mono); }
-.mapa-leg { position: absolute; left: 10px; bottom: 10px; z-index: 500; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: .74rem; color: var(--muted); box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+.mapa-leg { position: absolute; right: 12px; top: 12px; z-index: 500; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: .74rem; color: var(--muted); box-shadow: 0 2px 10px rgba(0,0,0,.1); }
 .mapa-leg .t { color: var(--fg); font-weight: 600; margin-bottom: 4px; }
 .mapa-leg .row { display: flex; align-items: center; gap: 6px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .mapa-leg .row i { width: 22px; height: 5px; border-radius: 3px; display: inline-block; }
@@ -129,7 +174,7 @@ footer a { color: var(--accent); }
 .mapa-info .legm { display: flex; gap: 12px; font-size: .72rem; color: var(--muted); align-items: center; }
 .mapa-info .legm i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 .mapa-info .legm i.l { height: 2px; background: #c0392b; }
-.mapa-info { position: absolute; right: 10px; top: 10px; z-index: 500; width: min(400px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 4px; }
+.mapa-info { position: absolute; right: 12px; top: 12px; z-index: 700; width: min(400px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 4px; }
 .mapa-info h3 { margin: 0; font-size: 1rem; } .mapa-info .meta { color: var(--muted); font-size: .8rem; }
 .mapa-info .big { font: 500 1.6rem var(--font-serif); font-variant-numeric: tabular-nums; }
 .mapa-info .big small { font: .8rem var(--font-sans); color: var(--muted); margin-left: 4px; }
@@ -137,91 +182,137 @@ footer a { color: var(--accent); }
 .mapa-info svg { width: 100%; height: auto; display: block; } .mapa-info svg text { fill: var(--muted); font: 10px var(--font-mono); }
 .slider-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .slider-row input[type="range"] { flex: 1 1 240px; accent-color: var(--accent); }
-.slider-row .play { font: 600 .85rem var(--font-sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.slider-row .play { white-space: nowrap; flex: none; font: 600 .85rem var(--font-sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .slider-row .data { font: 500 .85rem var(--font-mono); min-width: 150px; color: var(--fg); }
 .slider-row .data em { font-style: normal; color: var(--muted); }
-@media (max-width: 640px) { #mapa { height: 440px; } .mapa-info { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; } }
+@media (max-width: 640px) {
+  .side { width: 48px; } .side.aberto { width: min(300px, calc(100vw - 20px)); }
+  .si-btn { padding: 12px; gap: 12px; } .si-acc { padding-left: 16px; }
+  .stage { margin-left: 48px; }
+  .mapa-info { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 70%; }
+  .mapa-leg { padding: 5px 7px; font-size: .68rem; } .mapa-leg .row i { width: 14px; }
+  .timebar { bottom: 10px; }
+  #mapa .leaflet-control-zoom { display: none; }
+  .drawer-body { padding: 12px 10px 24px; }
+}
 @media (max-width: 560px) { .kpi .v { font-size: 1.7rem; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Chuva na via</h1>
-      <p class="sub">Precipitação por gerência, subdivisão e SB, ponderada pela extensão dos marcos · real desde jan/25 e previsão de 16 dias</p>
+<div class="app">
+  <nav class="side" id="side" aria-label="Menu">
+    <div class="side-top">
+      <button type="button" class="si-btn menu" id="menu-btn" aria-expanded="false" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb brand">Chuva na via</span></button>
     </div>
-    <div class="status" id="status"><span class="chip">Carregando…</span></div>
-  </header>
-
-  <div class="seg" id="filtro" role="group" aria-label="Gerência"></div>
-
-  <section class="kpis" id="kpis"></section>
-
-  <section class="card" id="mapa-card">
-    <h2>Mapa da chuva por SB (mm)</h2>
-    <p class="note" id="mapa-note">Linha principal (L1) colorida pela chuva de cada SB e, por baixo, a mancha de chuva da região em volta da via (pode ser desligada no canto do mapa). Passe o mouse para ver o valor; clique numa SB ou em qualquer ponto da mancha para ver a chuva diária e acumulada.</p>
-    <div class="tools">
-      <div class="seg sm" id="mapa-modo" role="group" aria-label="Período do mapa"></div>
-      <select id="mapa-mes" aria-label="Mês do mapa" hidden></select>
+    <div class="side-items">
+    <div class="si" data-k="periodo">
+      <button type="button" class="si-btn" aria-expanded="false" aria-controls="acc-periodo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lb">Período</span><span class="car" aria-hidden="true"></span></button>
+      <div class="si-acc" id="acc-periodo" hidden>
+        <div class="seg side-seg" id="mapa-modo" role="group" aria-label="Período do mapa"></div>
+        <select id="mapa-mes" aria-label="Mês do mapa" hidden></select>
+      </div>
     </div>
-    <div class="mapa-wrap">
-      <div id="mapa" role="region" aria-label="Mapa da ferrovia"></div>
-      <div class="mapa-leg" id="mapa-leg"></div>
-      <aside class="mapa-info" id="mapa-info" hidden></aside>
+    <div class="si" data-k="gerencia">
+      <button type="button" class="si-btn" aria-expanded="false" aria-controls="acc-gerencia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg><span class="lb">Gerência</span><span class="car" aria-hidden="true"></span></button>
+      <div class="si-acc" id="acc-gerencia" hidden>
+        <div class="seg side-seg" id="filtro" role="group" aria-label="Gerência"></div>
+      </div>
     </div>
-    <div class="slider-row" id="mapa-slider-row">
-      <button type="button" class="play" id="mapa-play">▶ Animar</button>
-      <input type="range" id="mapa-dia" min="0" max="0" value="0" aria-label="Dia do mapa">
-      <span class="data" id="mapa-data"></span>
+    <div class="si" data-k="camadas">
+      <button type="button" class="si-btn" aria-expanded="false" aria-controls="acc-camadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/></svg><span class="lb">Camadas</span><span class="car" aria-hidden="true"></span></button>
+      <div class="si-acc" id="acc-camadas" hidden>
+        <div class="side-opts" role="group" aria-label="Fundo do mapa">
+          <label><input type="radio" name="fundo" value="Simples" checked> Mapa simples</label>
+          <label><input type="radio" name="fundo" value="Relevo"> Relevo</label>
+        </div>
+        <div class="side-opts">
+          <label><input type="checkbox" id="cam-mancha" checked disabled> Mancha de chuva</label>
+        </div>
+      </div>
     </div>
-  </section>
+    <div class="si" data-k="resumo">
+      <button type="button" class="si-btn" data-drawer="resumo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lb">Resumo</span></button>
+    </div>
+    <div class="si" data-k="graficos">
+      <button type="button" class="si-btn" data-drawer="graficos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M10 20V4M15 20v-8M20 20v-5"/></svg><span class="lb">Gráficos</span></button>
+    </div>
+    <div class="si" data-k="sbs">
+      <button type="button" class="si-btn" data-drawer="sbs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M10 4v16"/></svg><span class="lb">Tabela de SBs</span></button>
+    </div>
+    <div class="si" data-k="dados">
+      <button type="button" class="si-btn" data-drawer="dados" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lb">Baixar dados</span></button>
+    </div>
+    </div>
+    <div class="side-foot"><div class="status" id="status"><span class="chip">Carregando…</span></div></div>
+  </nav>
 
-  <section class="card" id="mensal-card">
-    <h2>Chuva mensal (mm)</h2>
-    <p class="note" id="mensal-note"></p>
-    <div class="legend" id="mensal-leg"></div>
-    <div class="chart" id="mensal"></div>
-  </section>
+  <main class="stage">
+    <div id="mapa" role="region" aria-label="Mapa da ferrovia"></div>
+    <div class="mapa-leg" id="mapa-leg"></div>
+    <aside class="mapa-info" id="mapa-info" hidden></aside>
+    <div class="timebar">
+      <div class="periodo-badge" id="mapa-data"></div>
+      <div class="slider-row" id="mapa-slider-row">
+        <button type="button" class="play" id="mapa-play">▶ Animar</button>
+        <input type="range" id="mapa-dia" min="0" max="0" value="0" aria-label="Dia do mapa">
+      </div>
+    </div>
 
-  <div class="row2">
-    <section class="card">
-      <h2>Chuva diária (mm) · últimos 60 dias e previsão</h2>
-      <p class="note">Barras claras são previsão do modelo. A linha marca hoje.</p>
-      <div class="chart" id="diario"></div>
+    <section class="drawer" id="drawer" hidden aria-labelledby="drawer-t">
+      <div class="drawer-head"><h2 id="drawer-t"></h2><button type="button" class="fechar" id="drawer-x" aria-label="Fechar">×</button></div>
+      <div class="drawer-body">
+        <div class="pane" data-pane="resumo">
+          <p class="note">Precipitação por gerência, subdivisão e SB, ponderada pela extensão dos marcos · real desde jan/25 e previsão de 16 dias. A gerência escolhida no menu vale para todo o site.</p>
+          <section class="kpis" id="kpis"></section>
+        </div>
+        <div class="pane" data-pane="graficos">
+          <section class="card" id="mensal-card">
+            <h2>Chuva mensal (mm)</h2>
+            <p class="note" id="mensal-note"></p>
+            <div class="legend" id="mensal-leg"></div>
+            <div class="chart" id="mensal"></div>
+          </section>
+          <section class="card">
+            <h2>Chuva diária (mm) · últimos 60 dias e previsão</h2>
+            <p class="note">Barras claras são previsão do modelo. A linha marca hoje.</p>
+            <div class="chart" id="diario"></div>
+          </section>
+          <section class="card">
+            <h2>Mapa de calor por mês (mm)</h2>
+            <p class="note">Contorno tracejado: mês com previsão incluída no valor.</p>
+            <div class="scroll"><table class="heat" id="heat"></table></div>
+          </section>
+        </div>
+        <div class="pane" data-pane="sbs">
+          <section class="card" id="sb-card">
+            <h2>Chuva por SB</h2>
+            <p class="note">Média dos marcos dentro de cada SB, ponderada pelos km de sobreposição. SBs de linhas paralelas (L1/L2) são uma só.</p>
+            <div class="tools">
+              <label for="sb-mes" class="note">Mês</label>
+              <select id="sb-mes"></select>
+              <input type="search" id="sb-busca" placeholder="Buscar SB ou subdivisão" aria-label="Buscar SB ou subdivisão">
+            </div>
+            <div class="tblbox"><table class="tbl" id="sb-tbl"></table></div>
+          </section>
+        </div>
+        <div class="pane" data-pane="dados">
+          <section class="card">
+            <h2>Baixar dados</h2>
+            <div class="downloads">
+              <a href="dados/PMENSAL_chuva.xlsx" download>Excel completo<span>Base bruta, SB, marcos, subdivisão, gerência e log</span></a>
+              <a href="dados/base_diaria_marcos.csv.gz" download>Base diária (CSV .gz)<span>Marco × dia, real e projeção</span></a>
+              <a href="dados/painel.json" download>Dados do painel (JSON)<span>Resumo usado nesta página</span></a>
+            </div>
+            <ul class="log" id="log"></ul>
+          </section>
+          <footer>
+            <span>Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Valores de reanálise e modelo, não de pluviômetro.</span>
+            <span>Atualizado automaticamente todo dia. Média ponderada pela extensão de cada marco (|KMI − KMF|). A mancha do mapa vem de uma grade de pontos a cada ~27 km em volta da via.</span>
+          </footer>
+        </div>
+      </div>
     </section>
-    <section class="card">
-      <h2>Mapa de calor por mês (mm)</h2>
-      <p class="note">Contorno tracejado: mês com previsão incluída no valor.</p>
-      <div class="scroll"><table class="heat" id="heat"></table></div>
-    </section>
-  </div>
-
-  <section class="card" id="sb-card">
-    <h2>Chuva por SB</h2>
-    <p class="note">Média dos marcos dentro de cada SB, ponderada pelos km de sobreposição. SBs de linhas paralelas (L1/L2) são uma só.</p>
-    <div class="tools">
-      <label for="sb-mes" class="note">Mês</label>
-      <select id="sb-mes"></select>
-      <input type="search" id="sb-busca" placeholder="Buscar SB ou subdivisão" aria-label="Buscar SB ou subdivisão">
-    </div>
-    <div class="tblbox"><table class="tbl" id="sb-tbl"></table></div>
-  </section>
-
-  <section class="card">
-    <h2>Baixar dados</h2>
-    <div class="downloads">
-      <a href="dados/PMENSAL_chuva.xlsx" download>Excel completo<span>Base bruta, SB, marcos, subdivisão, gerência e log</span></a>
-      <a href="dados/base_diaria_marcos.csv.gz" download>Base diária (CSV .gz)<span>Marco × dia, real e projeção</span></a>
-      <a href="dados/painel.json" download>Dados do painel (JSON)<span>Resumo usado nesta página</span></a>
-    </div>
-    <ul class="log" id="log"></ul>
-  </section>
-
-  <footer>
-    <span>Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Valores de reanálise e modelo, não de pluviômetro.</span>
-    <span>Atualizado automaticamente todo dia. Média ponderada pela extensão de cada marco (|KMI − KMF|).</span>
-  </footer>
+  </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -243,9 +334,35 @@ footer a { color: var(--accent); }
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+  // ---------- menu lateral e gavetas
+  const side = document.getElementById('side'), menuBtn = document.getElementById('menu-btn');
+  const drawer = document.getElementById('drawer');
+  const TIT = { resumo: 'Resumo', graficos: 'Gráficos', sbs: 'Tabela de SBs', dados: 'Baixar dados' };
+  function abrirMenu(on) { side.classList.toggle('aberto', on); menuBtn.setAttribute('aria-expanded', String(on)); menuBtn.setAttribute('aria-label', on ? 'Fechar menu' : 'Abrir menu'); }
+  menuBtn.addEventListener('click', () => abrirMenu(!side.classList.contains('aberto')));
+  document.querySelectorAll('.si-btn[aria-controls]').forEach((b) => b.addEventListener('click', () => {
+    const acc = document.getElementById(b.getAttribute('aria-controls'));
+    const abrir = !side.classList.contains('aberto') || b.getAttribute('aria-expanded') !== 'true';
+    abrirMenu(true);
+    b.setAttribute('aria-expanded', String(abrir)); acc.hidden = !abrir;
+  }));
+  function abrirGaveta(k) {
+    document.querySelectorAll('.si-btn[data-drawer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.drawer === k)));
+    if (!k) { drawer.hidden = true; return; }
+    drawer.hidden = false; document.getElementById('drawer-t').textContent = TIT[k];
+    drawer.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === k));
+    drawer.querySelector('.drawer-body').scrollTop = 0;
+    if (k === 'graficos' && D) renderCharts();
+    abrirMenu(false);
+  }
+  document.querySelectorAll('.si-btn[data-drawer]').forEach((b) => b.addEventListener('click', () => abrirGaveta(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.drawer)));
+  document.getElementById('drawer-x').addEventListener('click', () => abrirGaveta(null));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!drawer.hidden) abrirGaveta(null); else abrirMenu(false); } });
+  document.querySelector('.stage').addEventListener('pointerdown', (e) => { if (!e.target.closest('.drawer') && side.classList.contains('aberto')) abrirMenu(false); });
+
   fetch('dados/painel.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((j) => { D = j; prep(); render(); window.addEventListener('resize', debounce(renderCharts, 150)); })
-    .catch(() => { document.querySelector('.wrap').append(el('div', 'err', 'Não foi possível carregar os dados. Tente recarregar a página.')); });
+    .catch(() => { document.querySelector('.stage').append(el('div', 'err', 'Não foi possível carregar os dados. Tente recarregar a página.')); });
 
   function debounce(fn, ms) { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; }
 
@@ -499,7 +616,8 @@ footer a { color: var(--accent); }
     function init(geo, sbd) {
       G = geo; S = sbd; ini = Date.parse(S.inicio + 'T00:00:00Z'); n = S.n; hojeI = idx(S.hoje); dia = hojeI - 1;
       if (typeof L === 'undefined') { document.getElementById('mapa').append(el('div', 'err', 'Não foi possível carregar o mapa.')); return; }
-      map = L.map('mapa', { zoomControl: true, attributionControl: true, preferCanvas: false }).setView([-20.5, -50], 6);
+      map = L.map('mapa', { zoomControl: false, attributionControl: true, preferCanvas: false }).setView([-20.5, -50], 6);
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
       // fundos: simples (OSM em cinza) e relevo (OpenTopoMap esmaecido); a escolha fica salva no navegador
       const fundos = {
         'Simples': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap' }),
@@ -509,10 +627,14 @@ footer a { color: var(--accent); }
       try { if (localStorage.getItem('chuva-mapa-fundo') === 'Relevo') fundo = 'Relevo'; } catch (e) {}
       fundos[fundo].addTo(map);
       document.getElementById('mapa').classList.toggle('relevo', fundo === 'Relevo');
-      const ctrl = L.control.layers(fundos, null, { position: 'topleft', collapsed: false }).addTo(map);
-      map.on('baselayerchange', (ev) => {
-        document.getElementById('mapa').classList.toggle('relevo', ev.name === 'Relevo');
-        try { localStorage.setItem('chuva-mapa-fundo', ev.name); } catch (e) {}
+      document.querySelectorAll('input[name="fundo"]').forEach((r) => {
+        r.checked = r.value === fundo;
+        r.addEventListener('change', () => {
+          if (!r.checked) return;
+          Object.entries(fundos).forEach(([k, l]) => { if (k === r.value) l.addTo(map); else l.remove(); });
+          document.getElementById('mapa').classList.toggle('relevo', r.value === 'Relevo');
+          try { localStorage.setItem('chuva-mapa-fundo', r.value); } catch (e) {}
+        });
       });
       const bg = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#fff';
       casco = L.geoJSON(G, { interactive: false, style: { color: bg, weight: 9, opacity: 0.9, lineCap: 'round' } }).addTo(map);
@@ -538,11 +660,11 @@ footer a { color: var(--accent); }
       sl.addEventListener('input', () => { dia = +sl.value; atualizar(); });
       document.getElementById('mapa-play').addEventListener('click', () => (play ? pararPlay() : iniciarPlay()));
       pronto = true; filtrar(filtroG); atualizar();
-      carregarGrade(ctrl);
+      carregarGrade();
     }
 
     // ---------- mancha de chuva (grade em volta da via)
-    function carregarGrade(ctrl) {
+    function carregarGrade() {
       fetch('dados/grade_chuva.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((g) => {
         Gr = g; offG = idx(g.inicio);
         valG = new Float32Array(g.nlat * g.nlon);
@@ -550,13 +672,12 @@ footer a { color: var(--accent); }
         const h = g.passo / 2;
         mancha = L.imageOverlay('data:,', [[g.lat0 - h, g.lon0 - h], [g.lat0 + (g.nlat - 1) * g.passo + h, g.lon0 + (g.nlon - 1) * g.passo + h]],
           { pane: 'mancha', opacity: 0.72, interactive: false, attribution: 'Chuva: <a href="https://open-meteo.com">Open-Meteo</a>' });
-        ctrl.addOverlay(mancha, 'Mancha de chuva');
         if (manchaLigada) mancha.addTo(map);
-        map.on('overlayadd overlayremove', (ev) => {
-          if (ev.layer !== mancha) return;
-          manchaLigada = ev.type === 'overlayadd';
+        const chk = document.getElementById('cam-mancha'); chk.disabled = false; chk.checked = manchaLigada;
+        chk.addEventListener('change', () => {
+          manchaLigada = chk.checked;
+          if (manchaLigada) mancha.addTo(map); else { mancha.remove(); dicaG.remove(); }
           try { localStorage.setItem('chuva-mapa-mancha', manchaLigada ? '1' : '0'); } catch (e) {}
-          if (!manchaLigada && dicaG) dicaG.remove();
           atualizar();
         });
         dicaG = L.tooltip({ className: 'grade-tip', direction: 'top', offset: [0, -6] });
@@ -739,7 +860,7 @@ footer a { color: var(--accent); }
       if (alvo.length) map.fitBounds(L.featureGroup(alvo).getBounds(), { padding: [20, 20] });
       atualizar();
     }
-    return { init, filtrar };
+    return { init, filtrar, redimensionar: () => map && map.invalidateSize() };
   })();
 
   // traçado compacto (inteiros com diferença ao ponto anterior) -> GeoJSON
