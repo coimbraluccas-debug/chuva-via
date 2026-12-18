@@ -60,3 +60,4 @@ O script passa a usar os endereços `customer-…open-meteo.com` com a chave. Co
 - SB = média dos marcos ponderada pelos km de sobreposição entre o trecho do marco e a SB. SBs de mesmo nome nas linhas paralelas (L1/L2) são unidas.
 
 Dados meteorológicos: [Open-Meteo.com](https://open-meteo.com/), licença CC BY 4.0.
+- **Mancha de chuva do mapa:** o script também busca uma grade de pontos a cada 0,25° (~27 km) até 80 km da via (`scripts/grade_chuva.py`). A cada dia refaz os últimos 31 dias e a previsão, e busca mais 30 dias de histórico antigo, até chegar em jan/25. Se a grade falhar, o resto do site atualiza normalmente.

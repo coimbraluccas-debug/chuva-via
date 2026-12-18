@@ -13,6 +13,8 @@ Fluxo:
        PMENSAL_chuva.xlsx         - mesmas abas do script 02.3 (download)
        painel.json                - dados resumidos que o site lê
        sb_diario.json             - chuva diária por SB (mapa do site)
+  6. Atualiza a grade de chuva em volta da via (scripts/grade_chuva.py) para a mancha do mapa:
+       grade_diaria.csv.gz, grade_chuva.json
 
 TIPO:  REAL (dias anteriores a hoje) | PROJEÇÃO (hoje em diante)
 FONTE: HISTORICO | PREVISAO_MODELO | SEM_DADO
@@ -36,6 +38,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
+
+from grade_chuva import atualizar_grade
 
 # 1. PARÂMETROS -------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -553,6 +557,7 @@ def main():
 
     r = calcular(marcos, sbs, mapa, diario, data_extracao)
     salvar(r, marcos, data_extracao)
+    atualizar_grade(RAIZ, PASTA_SAIDA, HOJE, DATA_INICIO, URL_HISTORICO, URL_PREVISAO, API_KEY, FUSO, log)
 
     falhas = sum(1 for x in LOG if x["ETAPA"] == "API")
     print(f"\nConcluído: {len(r['base'])} linhas marco x dia, {falhas} falhas de API.")
