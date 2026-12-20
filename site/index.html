@@ -29,12 +29,12 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.5 var(
 html, body { height: 100%; overflow: hidden; }
 .app { display: flex; height: 100vh; height: 100dvh; }
 .side { --sbg: #003865; --sfg: #ffffff; --smuted: #a9c4dc; --shover: #0b4b80; --sline: #1b578a;
-  position: absolute; top: 0; bottom: 0; left: 0; z-index: 1000; width: 60px; background: var(--sbg); color: var(--sfg);
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 1000; width: 76px; background: var(--sbg); color: var(--sfg);
   display: flex; flex-direction: column; transition: width .18s ease; overflow: hidden; }
-.side.aberto { width: 300px; box-shadow: 6px 0 24px rgba(0,0,0,.25); }
+.side.aberto { width: 310px; box-shadow: 6px 0 24px rgba(0,0,0,.25); }
 .side-items { flex: 1; overflow-y: auto; overflow-x: hidden; padding-top: 6px; }
-.si-btn { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; color: var(--sfg); white-space: nowrap; font: 500 .98rem var(--font-sans); }
-.si-btn svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.si-btn { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 18px; padding: 15px 23px; cursor: pointer; color: var(--sfg); white-space: nowrap; font: 500 .98rem var(--font-sans); }
+.si-btn svg { width: 30px; height: 30px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .si-btn:hover, .si-btn[aria-expanded="true"], .si-btn[aria-pressed="true"] { background: var(--shover); }
 .si-btn:focus-visible { outline: 2px solid var(--rumo-azul2); outline-offset: -2px; }
 .si-btn .lb { opacity: 0; transition: opacity .12s; }
@@ -43,9 +43,9 @@ html, body { height: 100%; overflow: hidden; }
 .side.aberto .si-btn .car { opacity: 1; }
 .si-btn[aria-expanded="true"] .car { transform: rotate(-135deg); }
 .side-top { border-bottom: 1px solid var(--sline); }
-.si-btn.menu { padding-block: 16px; }
+.si-btn.menu { padding-block: 20px; } .si-btn.menu svg { width: 32px; height: 32px; stroke-width: 2.4; }
 .si-btn .brand { font: 600 1.05rem var(--font-sans); }
-.si-acc { padding: 4px 16px 14px 56px; display: flex; flex-direction: column; gap: 10px; background: var(--shover); }
+.si-acc { padding: 4px 16px 14px 71px; display: flex; flex-direction: column; gap: 10px; background: var(--shover); }
 .side:not(.aberto) .si-acc { display: none !important; }
 .side .seg button { background: transparent; color: var(--sfg); border-color: var(--sline); }
 .side .seg button[aria-pressed="true"] { background: var(--rumo-azul2); color: #fff; border-color: var(--rumo-azul2); }
@@ -57,7 +57,10 @@ html, body { height: 100%; overflow: hidden; }
 .side:not(.aberto) .side-foot { display: none; }
 .side .chip { background: transparent; border-color: var(--sline); color: var(--smuted); }
 .side .chip b { color: var(--sfg); }
-.stage { position: relative; flex: 1; min-width: 0; margin-left: 60px; }
+.stage { position: relative; flex: 1; min-width: 0; margin-left: 76px; }
+.side-logo { padding: 16px 10px 18px; display: flex; justify-content: center; }
+.side-logo img { width: 56px; height: auto; display: block; transition: width .18s ease; }
+.side.aberto .side-logo { justify-content: flex-start; padding-left: 23px; } .side.aberto .side-logo img { width: 130px; }
 .stage #mapa { position: absolute; inset: 0; height: auto; }
 .timebar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
 .timebar > * { pointer-events: auto; }
@@ -170,9 +173,10 @@ footer a { color: var(--accent); }
 .slider-row .data { font: 500 .85rem var(--font-mono); min-width: 150px; color: var(--fg); }
 .slider-row .data em { font-style: normal; color: var(--muted); }
 @media (max-width: 640px) {
-  .side { width: 48px; } .side.aberto { width: min(300px, calc(100vw - 20px)); }
-  .si-btn { padding: 12px; gap: 12px; } .si-acc { padding-left: 16px; }
-  .stage { margin-left: 48px; }
+  .side { width: 58px; } .side.aberto { width: min(310px, calc(100vw - 20px)); }
+  .si-btn { padding: 13px 15px; gap: 14px; } .si-btn svg { width: 28px; height: 28px; } .si-acc { padding-left: 16px; }
+  .side-logo img { width: 44px; } .side.aberto .side-logo { padding-left: 15px; }
+  .stage { margin-left: 58px; }
   .mapa-info { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 70%; }
   .mapa-leg { padding: 5px 7px; font-size: .68rem; } .mapa-leg .row i { width: 14px; }
   .timebar { bottom: 10px; }
@@ -228,6 +232,7 @@ footer a { color: var(--accent); }
     </div>
     </div>
     <div class="side-foot"><div class="status" id="status"><span class="chip">Carregando…</span></div></div>
+    <div class="side-logo"><img src="img/logo-rumo-branco.png" alt="Rumo"></div>
   </nav>
 
   <main class="stage">
