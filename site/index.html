@@ -6,7 +6,7 @@
 <title>Dados de Precipitação · Rumo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Layout: cabeçalho de status, filtro de gerência, cartões e gráficos em coluna única até 1180px */
@@ -17,14 +17,14 @@
   --accent: #003865; --proj-alpha: .38;
   --g-cor: #003865; --g-spsul: #56a3e0; --g-spcentro: #4c9c80; --g-spnorte: #96dd7a; --g-ferronorte: #8a97a5;
   --heat: 0, 56, 101;
-  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-serif: var(--font-sans);
-  --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+  --font-mono: var(--font-sans);
   --radius: 8px;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-sans); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 /* ---------- app em tela cheia: menu lateral + mapa */
 html, body { height: 100%; overflow: hidden; }
 .app { display: flex; height: 100vh; height: 100dvh; }
@@ -44,7 +44,7 @@ html, body { height: 100%; overflow: hidden; }
 .si-btn[aria-expanded="true"] .car { transform: rotate(-135deg); }
 .side-top { border-bottom: 1px solid var(--sline); }
 .si-btn.menu { padding-block: 16px; }
-.si-btn .brand { font: 700 1.08rem var(--font-sans); letter-spacing: .01em; }
+.si-btn .brand { font: 600 1.05rem var(--font-sans); }
 .si-acc { padding: 4px 16px 14px 56px; display: flex; flex-direction: column; gap: 10px; background: var(--shover); }
 .side:not(.aberto) .si-acc { display: none !important; }
 .side .seg button { background: transparent; color: var(--sfg); border-color: var(--sline); }
@@ -97,7 +97,7 @@ h1 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.7rem, 
 .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; }
 .chart { position: relative; min-height: 300px; }
 .chart svg { display: block; width: 100%; height: auto; }
-.chart text { fill: var(--muted); font: 11px var(--font-mono); }
+.chart text { fill: var(--muted); font: 10.5px var(--font-mono); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 7px 10px; font-size: .8rem; min-width: 150px; z-index: 5; font-variant-numeric: tabular-nums; }
@@ -105,7 +105,7 @@ h1 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.7rem, 
 .tip .r { display: flex; align-items: center; gap: 6px; }
 .tip .r b { margin-left: auto; padding-left: 14px; font-weight: 600; }
 .scroll { overflow-x: auto; }
-.heat { border-collapse: separate; border-spacing: 2px; font: 11.5px var(--font-mono); width: 100%; }
+.heat { border-collapse: separate; border-spacing: 2px; font: 11px var(--font-mono); width: 100%; }
 .heat th { color: var(--muted); font-weight: 500; padding: 2px 4px; white-space: nowrap; text-align: center; }
 .heat th.rh { text-align: left; font-family: var(--font-sans); font-size: .82rem; color: var(--fg); padding-right: 10px; }
 .heat td { text-align: center; padding: 7px 3px; border-radius: 4px; min-width: 38px; white-space: nowrap; }
