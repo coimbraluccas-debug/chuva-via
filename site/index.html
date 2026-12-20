@@ -3,44 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chuva na Via</title>
+<title>Dados de Precipitação · Rumo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Layout: cabeçalho de status, filtro de gerência, cartões e gráficos em coluna única até 1180px */
 :root {
-  --bg: #f4f6f5; --panel: #ffffff; --fg: #18211f; --muted: #5d6b67; --line: #dde3e1; --grid: #e9edec;
-  --accent: #1f6f8b; --proj-alpha: .38;
-  --g-cor: #3a4744; --g-spsul: #1f6f8b; --g-spcentro: #c0662b; --g-spnorte: #6a8d2f; --g-ferronorte: #7a4f9a;
-  --heat: 31, 111, 139;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "IBM Plex Serif", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  --radius: 10px;
+  /* paleta Rumo: azul #003865, azul claro #56a3e0, verde #4c9c80, verde claro #96dd7a */
+  --rumo-azul: #003865; --rumo-azul2: #56a3e0; --rumo-verde: #4c9c80; --rumo-verde2: #96dd7a;
+  --bg: #f4f5f7; --panel: #ffffff; --fg: #1b2a3a; --muted: #5f6e7d; --line: #dfe4ea; --grid: #ebeef2;
+  --accent: #003865; --proj-alpha: .38;
+  --g-cor: #003865; --g-spsul: #56a3e0; --g-spcentro: #4c9c80; --g-spnorte: #96dd7a; --g-ferronorte: #8a97a5;
+  --heat: 0, 56, 101;
+  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+  --radius: 8px;
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111716; --panel: #182120; --fg: #e5ecea; --muted: #94a39f; --line: #2a3634; --grid: #222c2a;
-    --accent: #5fb3d1; --proj-alpha: .42;
-    --g-cor: #c9d4d1; --g-spsul: #5fb3d1; --g-spcentro: #e59359; --g-spnorte: #9bc35a; --g-ferronorte: #b58ad6;
-    --heat: 95, 179, 209; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #111716; --panel: #182120; --fg: #e5ecea; --muted: #94a39f; --line: #2a3634; --grid: #222c2a;
-  --accent: #5fb3d1; --proj-alpha: .42;
-  --g-cor: #c9d4d1; --g-spsul: #5fb3d1; --g-spcentro: #e59359; --g-spnorte: #9bc35a; --g-ferronorte: #b58ad6;
-  --heat: 95, 179, 209; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-sans); }
 /* ---------- app em tela cheia: menu lateral + mapa */
 html, body { height: 100%; overflow: hidden; }
 .app { display: flex; height: 100vh; height: 100dvh; }
-.side { --sbg: #0e2a3b; --sfg: #e8f0f3; --smuted: #9fb6c0; --shover: #173a4f; --sline: #22465a;
+.side { --sbg: #003865; --sfg: #ffffff; --smuted: #a9c4dc; --shover: #0b4b80; --sline: #1b578a;
   position: absolute; top: 0; bottom: 0; left: 0; z-index: 1000; width: 60px; background: var(--sbg); color: var(--sfg);
   display: flex; flex-direction: column; transition: width .18s ease; overflow: hidden; }
 .side.aberto { width: 300px; box-shadow: 6px 0 24px rgba(0,0,0,.25); }
@@ -48,7 +36,7 @@ html, body { height: 100%; overflow: hidden; }
 .si-btn { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 18px; cursor: pointer; color: var(--sfg); white-space: nowrap; font: 500 .98rem var(--font-sans); }
 .si-btn svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .si-btn:hover, .si-btn[aria-expanded="true"], .si-btn[aria-pressed="true"] { background: var(--shover); }
-.si-btn:focus-visible { outline: 2px solid #7cc4dd; outline-offset: -2px; }
+.si-btn:focus-visible { outline: 2px solid var(--rumo-azul2); outline-offset: -2px; }
 .si-btn .lb { opacity: 0; transition: opacity .12s; }
 .side.aberto .si-btn .lb { opacity: 1; }
 .si-btn .car { margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--smuted); border-bottom: 2px solid var(--smuted); transform: rotate(45deg); opacity: 0; }
@@ -56,15 +44,15 @@ html, body { height: 100%; overflow: hidden; }
 .si-btn[aria-expanded="true"] .car { transform: rotate(-135deg); }
 .side-top { border-bottom: 1px solid var(--sline); }
 .si-btn.menu { padding-block: 16px; }
-.si-btn .brand { font: 500 1.15rem var(--font-serif); }
+.si-btn .brand { font: 700 1.08rem var(--font-sans); letter-spacing: .01em; }
 .si-acc { padding: 4px 16px 14px 56px; display: flex; flex-direction: column; gap: 10px; background: var(--shover); }
 .side:not(.aberto) .si-acc { display: none !important; }
 .side .seg button { background: transparent; color: var(--sfg); border-color: var(--sline); }
-.side .seg button[aria-pressed="true"] { background: var(--sfg); color: var(--sbg); border-color: var(--sfg); }
+.side .seg button[aria-pressed="true"] { background: var(--rumo-azul2); color: #fff; border-color: var(--rumo-azul2); }
 .side select { background: var(--sbg); color: var(--sfg); border-color: var(--sline); }
 .side-opts { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
 .side-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.side-opts input { accent-color: #7cc4dd; }
+.side-opts input { accent-color: var(--rumo-verde2); }
 .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--sline); }
 .side:not(.aberto) .side-foot { display: none; }
 .side .chip { background: transparent; border-color: var(--sline); color: var(--smuted); }
@@ -150,11 +138,7 @@ footer a { color: var(--accent); }
 .mapa-wrap { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 #mapa { height: 540px; background: var(--bg); isolation: isolate; }
 #mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.92) brightness(1.04); }
-:root[data-theme="dark"] #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.62) contrast(1.1); } }
 #mapa.relevo .leaflet-tile-pane { filter: saturate(.35) contrast(.95) brightness(1.03); }
-:root[data-theme="dark"] #mapa.relevo .leaflet-tile-pane { filter: saturate(.3) brightness(.5) contrast(1.15); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #mapa.relevo .leaflet-tile-pane { filter: saturate(.3) brightness(.5) contrast(1.15); } }
 #mapa .leaflet-control-layers { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); font: 12px var(--font-sans); }
 #mapa .leaflet-control-layers label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 #mapa .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; }
@@ -173,7 +157,7 @@ footer a { color: var(--accent); }
 .mapa-info .stats b { color: var(--fg); font: 600 .95rem var(--font-mono); display: block; }
 .mapa-info .legm { display: flex; gap: 12px; font-size: .72rem; color: var(--muted); align-items: center; }
 .mapa-info .legm i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
-.mapa-info .legm i.l { height: 2px; background: #c0392b; }
+.mapa-info .legm i.l { height: 2px; background: #4c9c80; }
 .mapa-info { position: absolute; right: 12px; top: 12px; z-index: 700; width: min(400px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 4px; }
 .mapa-info h3 { margin: 0; font-size: 1rem; } .mapa-info .meta { color: var(--muted); font-size: .8rem; }
 .mapa-info .big { font: 500 1.6rem var(--font-serif); font-variant-numeric: tabular-nums; }
@@ -181,7 +165,7 @@ footer a { color: var(--accent); }
 .mapa-info .fechar { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 4px; }
 .mapa-info svg { width: 100%; height: auto; display: block; } .mapa-info svg text { fill: var(--muted); font: 10px var(--font-mono); }
 .slider-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.slider-row input[type="range"] { flex: 1 1 240px; accent-color: var(--accent); }
+.slider-row input[type="range"] { flex: 1 1 240px; accent-color: var(--rumo-azul2); }
 .slider-row .play { white-space: nowrap; flex: none; font: 600 .85rem var(--font-sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .slider-row .data { font: 500 .85rem var(--font-mono); min-width: 150px; color: var(--fg); }
 .slider-row .data em { font-style: normal; color: var(--muted); }
@@ -202,7 +186,7 @@ footer a { color: var(--accent); }
 <div class="app">
   <nav class="side" id="side" aria-label="Menu">
     <div class="side-top">
-      <button type="button" class="si-btn menu" id="menu-btn" aria-expanded="false" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb brand">Chuva na via</span></button>
+      <button type="button" class="si-btn menu" id="menu-btn" aria-expanded="false" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb brand">Dados de Precipitação</span></button>
     </div>
     <div class="side-items">
     <div class="si" data-k="periodo">
@@ -824,11 +808,11 @@ footer a { color: var(--accent); }
       const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
       svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y).attr('y2', y).attr('stroke', 'var(--grid)');
       svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', ml - 4).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').text((t) => nf0.format(t));
-      svg.append('g').selectAll('text').data(y2.ticks(4)).join('text').attr('x', W - mr + 4).attr('y', y2).attr('dy', '0.32em').style('fill', '#c0392b').text((t) => nf0.format(t));
+      svg.append('g').selectAll('text').data(y2.ticks(4)).join('text').attr('x', W - mr + 4).attr('y', y2).attr('dy', '0.32em').style('fill', '#4c9c80').text((t) => nf0.format(t));
       svg.append('g').selectAll('rect').data(dados).join('rect')
         .attr('x', (q) => x(q.d)).attr('width', x.bandwidth()).attr('y', (q) => y(q.v || 0)).attr('height', (q) => y(0) - y(q.v || 0))
         .attr('fill', 'var(--accent)').style('opacity', (q) => q.d >= hojeI ? 'var(--proj-alpha)' : null);
-      svg.append('path').datum(dados).attr('fill', 'none').attr('stroke', '#c0392b').attr('stroke-width', 1.6)
+      svg.append('path').datum(dados).attr('fill', 'none').attr('stroke', '#4c9c80').attr('stroke-width', 1.6)
         .attr('d', d3.line().x((q) => x(q.d) + x.bandwidth() / 2).y((q) => y2(q.ac)).curve(d3.curveStepAfter));
       const xh = x(hojeI);
       if (xh != null) {
